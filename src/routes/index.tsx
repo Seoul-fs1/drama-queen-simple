@@ -10,7 +10,7 @@ import {
   UNDER_50_LEVELS,
   LEVEL_ELEVEN,
 } from "../content/riddhi";
-import { addMuteListener, getMuted } from "../lib/mute";
+import { FUN_TRACK_MIX, HOME_TRACK_MIX, useAudioManager } from "../lib/audio-manager";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -22,10 +22,9 @@ function Index() {
   const [dramaResult, setDramaResult] = useState("");
   const [phrase, setPhrase] = useState("");
   const [mood, setMood] = useState("");
-  const firstAudioRef = useRef<HTMLAudioElement | null>(null);
-  const secondAudioRef = useRef<HTMLAudioElement | null>(null);
-  const fadeIntervalRef = useRef<number | null>(null);
-  const offMuteRef = useRef<(() => void) | null>(null);
+  const { setMix } = useAudioManager();
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const buttonsObserverRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 2200);
@@ -33,146 +32,42 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    const firstAudio = new Audio("/music/1.mp3");
-    const secondAudio = new Audio("/music/2.mp3");
-    firstAudio.loop = true;
-    secondAudio.loop = true;
-    // respect global mute
-    (async () => {
-      try {
-        const muted = getMuted();
-        firstAudio.volume = muted ? 0 : 0.2;
-        secondAudio.volume = muted ? 0 : 0;
+    if (loading) return;
 
-        const offMute = addMuteListener((m: boolean) => {
-          try {
-            if (m) {
-              firstAudio.pause();
-              secondAudio.pause();
-              firstAudio.volume = 0;
-              secondAudio.volume = 0;
-            } else {
-              firstAudio.volume = 0.2;
-              // when unmuting, ensure the active audio plays according to current crossfade state
-              firstAudio.play().catch(() => {});
-              secondAudio.play().catch(() => {});
-            }
-          } catch {
-            // Ignore browser autoplay and audio state races.
-          }
-        });
-
-        offMuteRef.current = offMute;
-      } catch {
-        firstAudio.volume = 0.2;
-        secondAudio.volume = 0;
-      }
-    })();
-    firstAudioRef.current = firstAudio;
-    secondAudioRef.current = secondAudio;
-
-    const fade = (audio: HTMLAudioElement, from: number, to: number, duration: number) => {
-      const start = performance.now();
-      const step = () => {
-        const now = performance.now();
-        const progress = Math.min(1, (now - start) / duration);
-        audio.volume = from + (to - from) * progress;
-        if (progress < 1) {
-          fadeIntervalRef.current = window.setTimeout(step, 16);
-        } else {
-          audio.volume = to;
-          fadeIntervalRef.current = null;
-        }
-      };
-      if (fadeIntervalRef.current !== null) {
-        window.clearTimeout(fadeIntervalRef.current);
-        fadeIntervalRef.current = null;
-      }
-      step();
-    };
-
-    const crossfade = (toFirst: number, toSecond: number) => {
-      if (!firstAudioRef.current || !secondAudioRef.current) return;
-      fade(firstAudioRef.current, firstAudioRef.current.volume, toFirst, 1000);
-      fade(secondAudioRef.current, secondAudioRef.current.volume, toSecond, 1000);
-    };
-
-    const tryPlayAudio = (audio: HTMLAudioElement) => {
-      audio.play().catch(() => {});
-    };
-
-    tryPlayAudio(firstAudio);
-    tryPlayAudio(secondAudio);
-
+    setMix(HOME_TRACK_MIX);
     const statsElement = document.getElementById("stats");
     const buttonsElement = document.getElementById("buttons");
-    let observer: IntersectionObserver | null = null;
-    let buttonsObserver: IntersectionObserver | null = null;
 
     if (statsElement) {
-      observer = new IntersectionObserver(
+      observerRef.current = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) {
-            crossfade(0.2, 0);
-          } else {
-            crossfade(0, 0.2);
-          }
+          setMix(entry.isIntersecting ? HOME_TRACK_MIX : FUN_TRACK_MIX);
         },
         { threshold: 0 },
       );
-      observer.observe(statsElement);
+      observerRef.current.observe(statsElement);
     }
 
     // When the interactive "buttons" section enters the viewport, immediately
     // stop the first track and play the second (tere liye). When leaving,
     // restore the previous behavior.
     if (buttonsElement) {
-      buttonsObserver = new IntersectionObserver(
+      buttonsObserverRef.current = new IntersectionObserver(
         ([entry]) => {
-          if (!firstAudioRef.current || !secondAudioRef.current) return;
-          if (entry.isIntersecting) {
-            // crossfade into second track (tere liye)
-            try {
-              secondAudioRef.current.play().catch(() => {});
-            } catch {
-              // Ignore browser autoplay and audio state races.
-            }
-            crossfade(0, 0.2);
-          } else {
-            // crossfade back to first track
-            try {
-              firstAudioRef.current.play().catch(() => {});
-            } catch {
-              // Ignore browser autoplay and audio state races.
-            }
-            crossfade(0.2, 0);
-          }
+          setMix(entry.isIntersecting ? FUN_TRACK_MIX : HOME_TRACK_MIX);
         },
         { threshold: 0 },
       );
-      buttonsObserver.observe(buttonsElement);
+      buttonsObserverRef.current.observe(buttonsElement);
     }
 
     return () => {
-      if (observer) {
-        observer.disconnect();
-      }
-      if (buttonsObserver) {
-        buttonsObserver.disconnect();
-      }
-      offMuteRef.current?.();
-      offMuteRef.current = null;
-      if (fadeIntervalRef.current !== null) {
-        window.clearTimeout(fadeIntervalRef.current);
-      }
-      firstAudio.pause();
-      firstAudio.currentTime = 0;
-      secondAudio.pause();
-      secondAudio.currentTime = 0;
-      firstAudioRef.current = null;
-      secondAudioRef.current = null;
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+      buttonsObserverRef.current?.disconnect();
+      buttonsObserverRef.current = null;
     };
-  }, []);
+  }, [loading, setMix]);
 
   function getDramaRoast(n: number) {
     if (n === 11) return LEVEL_ELEVEN;

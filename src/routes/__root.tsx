@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MusicToggle, SecretCan } from "../components/SiteShell";
+import { AudioManagerProvider } from "../lib/audio-manager";
 
 function NotFoundComponent() {
   return (
@@ -66,11 +67,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="relative min-h-screen">
-        <Outlet />
-        <MusicToggle />
-        <SecretCan />
-      </div>
+      <AudioManagerProvider>
+        <div className="relative min-h-screen">
+          <Outlet />
+          <MusicToggle />
+          <SecretCan />
+        </div>
+      </AudioManagerProvider>
     </QueryClientProvider>
   );
 }

@@ -1,60 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SECRET } from "../content/riddhi";
-import { addMuteListener, getMuted } from "../lib/mute";
+import { FUN_TRACK_MIX, useAudioManager } from "../lib/audio-manager";
 
 export const Route = createFileRoute("/secret")({
   component: SecretPage,
 });
 
 function SecretPage() {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const offMuteRef = useRef<(() => void) | null>(null);
   const [showBday, setShowBday] = useState(false);
+  const { setMix } = useAudioManager();
 
   useEffect(() => {
-    const audio = new Audio("/music/2.mp3");
-    audio.loop = true;
-    audio.volume = 0.2;
-    audioRef.current = audio;
-
-    (async () => {
-      try {
-        const muted = getMuted();
-        if (!muted) audio.play().catch(() => {});
-
-        const off = addMuteListener((m) => {
-          try {
-            if (m) {
-              audio.pause();
-              audio.volume = 0;
-            } else {
-              audio.volume = 0.2;
-              audio.play().catch(() => {});
-            }
-          } catch {
-            // Ignore browser autoplay and audio state races.
-          }
-        });
-        offMuteRef.current = off;
-      } catch {
-        audio.play().catch(() => {});
-      }
-    })();
-
-    return () => {
-      audio.pause();
-      audio.currentTime = 0;
-      audioRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      offMuteRef.current?.();
-      offMuteRef.current = null;
-    };
-  }, []);
+    setMix(FUN_TRACK_MIX);
+  }, [setMix]);
 
   return (
     <main

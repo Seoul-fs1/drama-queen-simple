@@ -1,52 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { addMuteListener, getMuted } from "../lib/mute";
+import { useAudioManager } from "../lib/audio-manager";
 
 export function MusicToggle() {
-  const [playing, setPlaying] = useState(false);
-  const [hasTrack, setHasTrack] = useState(true);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [muted, setMutedState] = useState<boolean>(getMuted());
-
-  useEffect(() => {
-    const a = new Audio("/music/2.mp3");
-    a.loop = true;
-    a.volume = getMuted() ? 0 : 0.2;
-    a.addEventListener("error", () => setHasTrack(false));
-    audioRef.current = a;
-    const off = addMuteListener((m) => {
-      setMutedState(m);
-      try {
-        if (a) {
-          if (m) {
-            a.pause();
-            a.volume = 0;
-          } else {
-            a.volume = 0.2;
-            a.play().catch(() => {});
-          }
-        }
-      } catch {
-        setHasTrack(false);
-      }
-    });
-    return () => {
-      off();
-      a.pause();
-    };
-  }, []);
+  const { muted, hasAudioError, setMuted, unlockAudio } = useAudioManager();
 
   function toggle() {
-    const a = audioRef.current;
-    if (!a) return;
-    if (playing) {
-      a.pause();
-      setPlaying(false);
-    } else {
-      a.play()
-        .then(() => setPlaying(true))
-        .catch(() => setHasTrack(false));
+    if (muted) {
+      void unlockAudio();
+      setMuted(false);
+      return;
     }
+
+    setMuted(true);
   }
 
   return (
@@ -71,8 +36,8 @@ export function MusicToggle() {
           gap: "6px",
         }}
       >
-        <span style={{ fontSize: "16px" }}>{muted ? "🔇" : playing ? "🔊" : "🎵"}</span>
-        <span>{hasTrack ? "Music Track" : "Track Missing"}</span>
+        <span style={{ fontSize: "16px" }}>{muted ? "🔇" : "🔊"}</span>
+        <span>{hasAudioError ? "Track Missing" : "Music Track"}</span>
       </button>
     </>
   );
