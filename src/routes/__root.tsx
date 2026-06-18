@@ -44,12 +44,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <p className="mt-2 text-sm text-muted-foreground">even the website is being dramatic.</p>
         <div className="mt-6 flex justify-center gap-2">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground hover:scale-105 transition"
           >
             try again
           </button>
-          <a href="/" className="rounded-full border px-4 py-2 text-sm hover:bg-white/40 transition">
+          <a
+            href="/"
+            className="rounded-full border px-4 py-2 text-sm hover:bg-white/40 transition"
+          >
             go home
           </a>
         </div>
@@ -89,7 +95,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body>
         {children}
         <Scripts />
@@ -106,7 +114,6 @@ function RootComponent() {
         <Outlet />
         <MusicToggle />
         <SecretCan />
-        
       </div>
     </QueryClientProvider>
   );

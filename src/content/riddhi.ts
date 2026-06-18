@@ -1,9 +1,6 @@
 // All the text for riddhi's birthday site :)
 
-export const LOADING_LINES = [
-  "loading...",
-  "(give it a damn sec)",
-];
+export const LOADING_LINES = ["loading...", "(give it a damn sec)"];
 
 export const INTRO = {
   sub: "scroll. krowww . chill.",
@@ -59,6 +56,6 @@ export const SECRET = {
     "so ya are now oficially 13yrs old product 😝 hehe.bas yhi bolunga diet coke kam kar yawr.",
     "I hope this yr ya will find someone better n someone who will love you!! ofc ya will , like why not hehe..",
     "happy birthday again batkan a.k.a riddhi a.k.a Mercedes a.k.a my best friend a.k.a diet coke",
-    "Scroll down to find some \"aesthetic n goofy ahh pics of you.\"",
+    'Scroll down to find some "aesthetic n goofy ahh pics of you."',
   ],
 };

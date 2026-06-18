@@ -87,16 +87,16 @@ input[type="range"]::-webkit-slider-thumb {
 .divider {
   width: 100%;
   height: 2px;
-  background: rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.5);
   margin: 16px 0;
 }
 
 .marquee-container {
   overflow: hidden;
   white-space: nowrap;
-  background: rgba(255,255,255,0.08);
-  border-top: 1px solid rgba(255,255,255,0.1);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .marquee-text {
@@ -105,13 +105,17 @@ input[type="range"]::-webkit-slider-thumb {
   animation: marquee 18s linear infinite;
   font-size: 12px;
   letter-spacing: 2px;
-  color: rgba(255,255,255,0.95);
+  color: rgba(255, 255, 255, 0.95);
   text-transform: uppercase;
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 .result-text {
@@ -129,6 +133,10 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
